@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.env
+.env.local
+drizzle/*.sql
+*.log
+.DS_Store
+data/*.csv
+!data/.gitkeep

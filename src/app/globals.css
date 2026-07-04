@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  border-color: theme("colors.border.DEFAULT");
+}
+
+body {
+  min-height: 100dvh;
+}
+
+::selection {
+  background-color: theme("colors.brand.100");
+}

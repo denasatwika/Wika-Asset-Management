@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: nawala_aset
+      MYSQL_USER: nawala
+      MYSQL_PASSWORD: nawala_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://nawala:nawala_pass@db:3306/nawala_aset
+      DB_SSL: "false"
+    ports:
+      - "3000:3000"
+
+  # Tidak jalan otomatis. Dipakai untuk migration & import CSV, contoh:
+  #   docker compose run --rm tools npm run db:generate
+  #   docker compose run --rm tools npm run db:migrate
+  #   docker compose run --rm tools npm run db:import -- ./model_predictions_for_dashboard.csv
+  tools:
+    build:
+      context: .
+      target: tools
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://nawala:nawala_pass@db:3306/nawala_aset
+      DB_SSL: "false"
+    volumes:
+      - ./drizzle:/app/drizzle
+      # Mount folder yang berisi CSV kamu supaya bisa diakses dari dalam
+      # container, contoh kalau CSV ada di ./data/model_predictions_for_dashboard.csv:
+      - ./data:/app/data
+
+volumes:
+  db_data:
